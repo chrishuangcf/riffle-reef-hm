@@ -11,18 +11,31 @@ const findClip = async (name) => {
   for (const e of EXT) { const u = `media/${name}.${e}`; try { if ((await fetch(u, { method: 'HEAD' })).ok) return u; } catch {} }
   return null;
 };
+const clips = new Set();
 document.querySelectorAll('video[data-clip]').forEach(async (v) => {
   const src = await findClip(v.dataset.clip);
   if (!src) { const f = v.closest('[data-optional]'); if (f) f.hidden = true; return; }
   const show = () => v.classList.add('ok');
-  v.addEventListener('loadedmetadata', () => { v._ready = true; if (v.poster) show(); });
+  // a portrait phone frame takes the clip's own shape, so nothing is cropped
+  const screen = v.closest('.phone:not(.land) .screen');
+  v.addEventListener('loadedmetadata', () => { v._ready = true; if (v.poster) show(); if (screen && v.videoWidth) screen.style.setProperty('--ar', `${v.videoWidth} / ${v.videoHeight}`); });
   v.addEventListener('loadeddata', show); v.addEventListener('playing', show);
-  let onScreen = false, blocked = false;
-  const start = () => v.play().then(() => { blocked = false; }).catch(() => { blocked = true; if (v.poster) show(); });
-  if (!v.closest('.cine')) v.addEventListener('click', () => { if (blocked || v.paused) start(); });
-  v.src = src;
-  new IntersectionObserver((es) => es.forEach((e) => { onScreen = e.isIntersecting; onScreen ? start() : v.pause(); }), { threshold: 0.3 }).observe(v);
+  v._on = false; v._blocked = false;
+  v._start = () => v.play().then(() => { v._blocked = false; if (!v._on) v.pause(); }).catch(() => { v._blocked = true; if (v.poster) show(); });
+  if (!v.closest('.cine')) v.addEventListener('click', () => { if (v.paused) v._start(); });
+  v.src = src; clips.add(v);
+  new IntersectionObserver((es) => es.forEach((e) => { v._on = e.isIntersecting; v._on ? v._start() : v.pause(); }), { threshold: 0.3 }).observe(v);
 });
+// Low Power Mode on iPhone refuses every autoplay, muted or not, until the person taps the page. A play()
+// inside a tap unlocks that video for good, so the first tap anywhere unlocks them all: the ones on screen
+// keep playing, the rest pause again at once and start by themselves when scrolled to.
+const unlock = () => {
+  const stuck = [...clips].filter((v) => v._blocked);
+  if (!stuck.length) return;
+  stuck.forEach((v) => v._start());
+  removeEventListener('touchend', unlock, true); removeEventListener('click', unlock, true);
+};
+addEventListener('touchend', unlock, true); addEventListener('click', unlock, true);
 
 // A step list beside a clip (data-clip-steps="<clip>", each step's start in seconds in data-t): the step the
 // clip is showing lights up, and tapping a step plays the clip from there.

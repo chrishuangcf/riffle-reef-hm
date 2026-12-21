@@ -47,14 +47,15 @@ section.split.flip .copy { order: 2; } section.split.flip .media { order: 1; }
 .media { display: grid; place-items: center; }
 
 /* ── device frames ── */
-.phone { --w: 290px; position: relative; margin: 0; width: var(--w); aspect-ratio: 9 / 19.5; border-radius: 15% / 7%; padding: 10px; background: linear-gradient(145deg, #3a3d42, #101114 60%, #2b2e33); box-shadow: 0 0 0 2px #5b5f66 inset, 0 40px 80px rgba(0,0,0,.55), 0 0 90px rgba(42,157,143,.18); transition: transform .25s ease-out; transform-style: preserve-3d; }
-.phone .screen { position: relative; width: 100%; height: 100%; border-radius: 12% / 5.6%; overflow: hidden; background: #08161a; }
+.phone { --w: 290px; position: relative; margin: 0; width: var(--w); aspect-ratio: auto; border-radius: 15% / 7%; padding: 10px; background: linear-gradient(145deg, #3a3d42, #101114 60%, #2b2e33); box-shadow: 0 0 0 2px #5b5f66 inset, 0 40px 80px rgba(0,0,0,.55), 0 0 90px rgba(42,157,143,.18); transition: transform .25s ease-out; transform-style: preserve-3d; }
+.phone .screen { position: relative; width: 100%; aspect-ratio: var(--ar, 720 / 1234); border-radius: 12% / 5.6%; overflow: hidden; background: #08161a; }
 .phone .island { position: absolute; top: 20px; left: 50%; width: 30%; height: 3.2%; transform: translateX(-50%); background: #000; border-radius: 99px; z-index: 3; }
 /* on its side the screen takes the clip's own shape (an iPhone's 852 x 393 points), so the clip shows whole, uncropped */
 .phone.land { --w: min(620px, 88vw); aspect-ratio: auto; border-radius: 7% / 15%; }
 .phone.land .screen { height: auto; aspect-ratio: 852 / 393; border-radius: 5.6% / 12%; }
 .phone.land .island { top: 50%; left: 18px; width: 3.2%; height: 30%; transform: translateY(-50%); }
 .phone.small { --w: 210px; }
+.phone:not(.land) { padding-top: 26px; } .phone:not(.land) .island { top: 9px; height: 10px; width: 28%; }
 .duo { display: flex; gap: 22px; justify-content: center; } .duo .low { margin-top: 70px; }
 .screen video, .screen .ph, .cine video, .cine .ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .screen video, .cine video { opacity: 0; transition: opacity .6s; z-index: 2; } .screen video.ok, .cine video.ok { opacity: 1; }
@@ -108,7 +109,7 @@ section.split.flip .copy { order: 2; } section.split.flip .media { order: 1; }
 /* scenes are portrait iPhone recordings */
 .reel { align-items: flex-start; }
 .scene { flex: 0 0 auto; }
-.scene .phone.cine { --w: 250px; border-radius: 15% / 7%; aspect-ratio: 9 / 19.5; overflow: visible; cursor: pointer; background: linear-gradient(145deg, #3a3d42, #101114 60%, #2b2e33); }
+.scene .phone.cine { --w: 250px; border-radius: 15% / 7%; aspect-ratio: auto; overflow: visible; cursor: pointer; background: linear-gradient(145deg, #3a3d42, #101114 60%, #2b2e33); }
 .scene .phone.cine::after { display: none; }
 .scene:hover .phone.cine { transform: translateY(-8px); }
 .scene figcaption { width: 250px; }
