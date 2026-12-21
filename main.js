@@ -83,6 +83,20 @@ const DONATE = { url: "https://ko-fi.com/photodesignch", coffee: "", beer: "" };
   document.querySelectorAll('[data-donate], [data-donate-foot]').forEach((el) => { el.hidden = false; });
 })();
 
+// "Email me": the address is never in the page or readable in this file, so address harvesters find nothing.
+// It is decoded only when a person presses the button; then the mail app opens and the address shows below
+// the buttons for anyone without one. To change it, see "Links" in README.md.
+const MAIL = '6770766e74787864717e7478745d7075787377327e7875';
+document.querySelectorAll('[data-mail]').forEach((b) => b.addEventListener('click', (e) => {
+  if (!e.isTrusted) return;
+  const to = MAIL.match(/../g).map((h, i) => String.fromCharCode(parseInt(h, 16) ^ (23 + i % 7))).join('');
+  const href = `mailto:${to}?subject=${encodeURIComponent('Riffle & Reef full version')}&body=${encodeURIComponent('Hi, I donated and would like the full version.\n\nName on the donation: ')}`;
+  const line = b.closest('.support').querySelector('[data-mail-to]'), a = document.createElement('a');
+  a.href = href; a.textContent = to;
+  line.replaceChildren('If your mail app didn’t open, write to ', a, '.'); line.hidden = false;
+  location.href = href;
+}));
+
 // ── Hero: a catch at Lake Toya, rendered frame by frame from the game. The fish is reeled in and held up,
 // a viewfinder finds it, the shutter fires, and the frozen moment lifts out of the scene as an instant print
 // with the catch written on its border in marker. Frame geometry below is in pixels of the rendered video.

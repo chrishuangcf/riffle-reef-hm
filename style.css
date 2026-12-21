@@ -127,6 +127,8 @@ section.split.flip .copy { order: 2; } section.split.flip .media { order: 1; }
 .donate[hidden] { display: none; }
 .donate-coffee { background: #f2c14e; }
 .donate-beer { background: #e9a35f; }
+.donate-mail { font-family: inherit; line-height: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); cursor: pointer; }
+.mail-to[hidden] { display: none; } .mail-to a { color: var(--accent); }
 .foot-support { margin-left: 18px; color: var(--accent); text-decoration: none; }
 .foot-support[hidden] { display: none; }
 
