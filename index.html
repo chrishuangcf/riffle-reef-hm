@@ -1,22 +1,175 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Riffle &amp; Reef</title>
-  <meta name="theme-color" content="#0d171b" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Riffle &amp; Reef" />
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
-  <script type="module" crossorigin src="./assets/index-LCiB9Hru.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CBp48lI8.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riffle &amp; Reef — a field guide you can fish</title>
+<meta name="description" content="A realistic 3D fishing game in your browser: fifteen real waters, real depths, real fish behaviour.">
+<link rel="preload" href="media/fonts/PermanentMarker-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-  <div id="app"></div>
-  <div id="ui"></div>
+<canvas id="waves" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <a class="brand" href="#top">Riffle &amp; Reef</a>
+  <nav><a href="#cast">Cast</a><a href="#waters">Waters</a><a href="#catch">Catch</a><a href="#scenes">Scenes</a><a href="#guide">Field guide</a><a class="play" href="play/" data-play>Play now</a></nav>
+</header>
+
+<main id="top">
+  <section class="hero" id="hero">
+    <!-- A catch at Lake Toya, rendered frame by frame from the game: reeled in, held up, then a snapshot
+         that becomes an instant print. main.js runs the sequence; without it the print simply sits here. -->
+    <div class="film" aria-hidden="true">
+      <video class="film-v" muted playsinline preload="auto" disablepictureinpicture></video>
+      <picture><source media="(max-aspect-ratio: 1/1)" srcset="media/hero/snap-tall.jpg"><img class="film-still" src="media/hero/snap-wide.jpg" alt="" decoding="async"></picture>
+      <div class="film-shade"></div>
+      <div class="vf"><i></i><i></i><i></i><i></i><b></b></div>
+      <div class="bars"><i></i><i></i></div>
+      <div class="flash"></div>
+    </div>
+    <div class="hero-copy reveal">
+      <p class="eyebrow">A field guide you can fish</p>
+      <h1>Stand on the bank.<br><em>Read the water.</em></h1>
+      <p class="lead">Fifteen real lakes, rivers, fjords and reefs, with depths from published charts. Fish that feed by the clock, the weather and the tide. Plays in any browser, on desktop or phone.</p>
+      <div class="cta"><a class="btn" href="play/" data-play>Play now, free</a><a class="btn ghost" href="https://private-website.riffle-reef.workers.dev/" data-full>Full game</a></div>
+    </div>
+    <div class="hero-print">
+      <figure class="instax">
+        <div class="shot"><picture><source media="(max-aspect-ratio: 1/1)" srcset="media/hero/photo-tall.jpg"><img src="media/hero/photo-wide.jpg" alt="A rainbow trout held up on the line at Lake Toya, with the mountain reflected in the still lake behind it. A screenshot from the game." decoding="async"></picture></div>
+        <figcaption class="ink"><span class="w1">Rainbow Trout</span><span class="w2">52 cm · 1.48 kg</span></figcaption>
+      </figure>
+      <button class="replay" type="button" aria-label="Replay the catch" hidden><span aria-hidden="true">↻</span> <b>Replay</b></button>
+    </div>
+    <a class="scroll" href="#cast" aria-label="Scroll"><span></span></a>
+  </section>
+
+  <section id="cast" class="split">
+    <div class="copy reveal">
+      <p class="eyebrow">01 · The trackball</p>
+      <h2>Cast with your thumb.</h2>
+      <ol class="steps" data-clip-steps="trackball">
+        <li data-t="0"><b>Roll down</b> to load the rod.</li>
+        <li data-t="2.4"><b>Flick up</b> and let go. Harder flicks cast farther.</li>
+        <li data-t="4.6"><b>Circle clockwise</b> to reel. Faster circles, faster retrieve.</li>
+        <li data-t="7.95"><b>Tap Strike!</b> on the button beside the ball the moment a fish bites.</li>
+        <li data-t="9.05"><b>Read the ring</b> in a fight: let a running fish take line, reel while it rests, and keep the bead out of the red.</li>
+      </ol>
+    </div>
+    <div class="media reveal d2">
+      <figure class="phone land" data-tilt>
+        <div class="screen"><video data-clip="trackball" muted loop playsinline preload="metadata"></video><div class="ph"><span>Your clip<br><small>media/trackball.mp4</small></span></div></div>
+        <i class="island"></i>
+      </figure>
+    </div>
+  </section>
+
+  <section id="waters" class="band">
+    <div class="head reveal"><p class="eyebrow">02 · Fifteen real waters</p><h2>Fifteen places, fifteen ways to fish.</h2><p class="lead wide">Rivers, lakes, flats, fjords and reefs across four countries, each built from real charts and photographed here straight from the game.</p></div>
+    <aside class="note-card support full-note reveal" data-donate hidden>
+      <b>Donate and get the full version for free.</b>
+      <span>Five places are free to play. The grayed-out ones are in the full version, which everyone who donates gets for free.</span>
+      <div class="donate-row"><a class="donate donate-coffee" data-donate-link="coffee" href="#" target="_blank" rel="noopener">Donate</a></div>
+    </aside>
+    <div class="cards places">
+      <article class="card place reveal "><img src="media/places/lakewashington.webp" alt="Lake Washington, as seen in the game" width="800" height="350" loading="lazy"><div class="pbody"><h3>Lake Washington</h3><p>Smallmouth and largemouth along the weed edge, with the Cascades on the horizon.</p><span>Fresh · Lake · Seattle, USA</span></div></article>
+      <article class="card place locked reveal d1"><img src="media/places/yakima.webp" alt="Yakima River Canyon, as seen in the game" width="800" height="350" loading="lazy"><b class="tier">Full game</b><div class="pbody"><h3>Yakima River Canyon</h3><p>Rainbows and whitefish working the riffles under basalt walls.</p><span>Fresh · River · Washington, USA</span></div></article>
+      <article class="card place locked reveal d2"><img src="media/places/madison.webp" alt="Madison River, as seen in the game" width="800" height="350" loading="lazy"><b class="tier">Full game</b><div class="pbody"><h3>Madison River</h3><p>Classic Montana fly water: browns and rainbows in braided riffles.</p><span>Fresh · River · Montana, USA</span></div></article>
+      <article class="card place reveal "><img src="media/places/biwa.webp" alt="Lake Biwa, as seen in the game" width="800" height="350" loading="lazy"><div class="pbody"><h3>Lake Biwa</h3><p>Japan’s largest lake. Bass, bluegill and carp in the shallows of the south basin.</p><span>Fresh · Lake · Shiga, Japan</span></div></article>
+      <article class="card place reveal d1"><img src="media/places/okeechobee.webp" alt="Lake Okeechobee, as seen in the game" width="800" height="350" loading="lazy"><div class="pbody"><h3>Lake Okeechobee</h3><p>Big, shallow Florida bass water: grass lines, lily pads and humid dawns.</p><span>Fresh · Lake · Florida, USA</span></div></article>
+      <article class="card place locked reveal d2"><img src="media/places/pugetsound.webp" alt="Puget Sound, as seen in the game" width="800" height="350" loading="lazy"><b class="tier">Full game</b><div class="pbody"><h3>Puget Sound</h3><p>Salmon and lingcod off Point No Point, with the Olympics across the water.</p><span>Salt · Sound · Washington, USA</span></div></article>
+      <article class="card place locked reveal "><img src="media/places/islamorada.webp" alt="Islamorada Flats, as seen in the game" width="800" height="350" loading="lazy"><b class="tier">Full game</b><div class="pbody"><h3>Islamorada Flats</h3><p>Sight-fish bonefish, permit and tarpon over bright backcountry flats.</p><span>Salt · Flats · Florida Keys, USA</span></div></article>
+      <article class="card place locked reveal d1"><img src="media/places/montauk.webp" alt="Montauk Point, as seen in the game" width="800" height="350" loading="lazy"><b class="tier">Full game</b><div class="pbody"><h3>Montauk Point</h3><p>Striped bass and bluefish in the surf beneath the lighthouse.</p><span>Salt · Surf · New York, USA</span></div></article>
+      <article class="card place locked reveal d2"><img src="media/places/kona.webp" alt="Kona Coast, as seen in the game" width="800" height="350" loading="lazy"><b class="tier">Full game</b><div class="pbody"><h3>Kona Coast</h3><p>Deep blue water and volcanic shore: trevally, tuna and reef fish.</p><span>Salt · Reef · Hawaiʻi, USA</span></div></article>
+      <article class="card place reveal "><img src="media/places/saikung.webp" alt="Sai Kung East, as seen in the game" width="800" height="350" loading="lazy"><div class="pbody"><h3>Sai Kung East</h3><p>Hexagonal volcanic columns and clear water: seabream, bass and grouper.</p><span>Salt · Rocky shore · Hong Kong</span></div></article>
+      <article class="card place locked reveal d1"><img src="media/places/lofoten.webp" alt="Lofoten, Reine, as seen in the game" width="800" height="350" loading="lazy"><b class="tier">Full game</b><div class="pbody"><h3>Lofoten, Reine</h3><p>Cod and saithe under snow-capped peaks, with northern lights on winter nights.</p><span>Salt · Fjord · Norway</span></div></article>
+      <article class="card place locked reveal d2"><img src="media/places/halong.webp" alt="Ha Long Bay, as seen in the game" width="800" height="350" loading="lazy"><b class="tier">Full game</b><div class="pbody"><h3>Ha Long Bay</h3><p>Limestone towers rising from green water: cobia, grouper and squid.</p><span>Salt · Karst bay · Vietnam</span></div></article>
+      <article class="card place reveal "><img src="media/places/toya.webp" alt="Lake Toya, as seen in the game" width="800" height="350" loading="lazy"><div class="pbody"><h3>Lake Toya</h3><p>A caldera lake in Hokkaido: trout and wakasagi, with snowy winters and a distant Mount Fuji.</p><span>Fresh · Caldera lake · Hokkaido, Japan</span></div></article>
+      <article class="card place locked reveal d1"><img src="media/places/waipoo.webp" alt="Waipoʻo Falls, as seen in the game" width="800" height="350" loading="lazy"><b class="tier">Full game</b><div class="pbody"><h3>Waipoʻo Falls</h3><p>Rainbow trout hold where a small basalt cascade churns into a forest pool, just above Waimea Canyon.</p><span>Fresh · Waterfall · Kauaʻi, USA</span></div></article>
+      <article class="card place locked reveal d2"><img src="media/places/laniakea.webp" alt="Laniākea, as seen in the game" width="800" height="350" loading="lazy"><b class="tier">Full game</b><div class="pbody"><h3>Laniākea</h3><p>Green sea turtles graze the rocks and bask on the sand while you cast for ʻōmilu on Oʻahu’s North Shore.</p><span>Salt · Beach · Oʻahu, USA</span></div></article>
+    </div>
+  </section>
+
+  <section id="catch" class="split flip">
+    <div class="copy reveal">
+      <p class="eyebrow">03 · Catch, keep, cook</p>
+      <h2>Every fish is a choice.</h2>
+      <p>Measure it, photograph it, then release it or keep it. Bag limits and minimum sizes follow each place’s real rules, and what you keep goes in the cooler.</p>
+      <ul class="ticks"><li>Photo mode saves to your Photos or a folder</li><li>Catch log with size, day and place</li><li>Night gear: headlamp, UV and rod-tip bead</li></ul>
+    </div>
+    <div class="media reveal d2">
+      <figure class="browser" data-tilt>
+        <div class="bar"><i></i><i></i><i></i><span>riffle-reef</span></div>
+        <div class="screen"><video data-clip="catch" muted loop playsinline preload="metadata"></video><div class="ph"><span>Your clip<br><small>media/catch.mp4</small></span></div></div>
+      </figure>
+    </div>
+  </section>
+
+  <section id="scenes" class="scenes">
+    <div class="head reveal"><p class="eyebrow">Real catches</p><h2>Moments from the water.</h2><p class="lead">Screen recordings of real play: the cast, the bite, the fight and the release. Tap a scene to watch it big, with sound.</p></div>
+    <div class="reel">
+      <figure class="scene reveal d1">
+        <div class="phone cine" data-tilt><div class="screen"><video data-clip="scene-1" muted loop playsinline preload="metadata"></video><div class="ph"><span>Your clip<br><small>media/scene-1.mp4</small></span></div></div><i class="island"></i></div>
+        <figcaption><b>Rainbow trout on the line</b><span>The fight</span></figcaption>
+      </figure>
+      <figure class="scene reveal d2">
+        <div class="phone cine" data-tilt><div class="screen"><video data-clip="scene-2" muted loop playsinline preload="metadata"></video><div class="ph"><span>Your clip<br><small>media/scene-2.mp4</small></span></div></div><i class="island"></i></div>
+        <figcaption><b>Landed: the catch card</b><span>Size, species and what to do next</span></figcaption>
+      </figure>
+      <figure class="scene reveal d0">
+        <div class="phone cine" data-tilt><div class="screen"><video data-clip="scene-3" muted loop playsinline preload="metadata"></video><div class="ph"><span>Your clip<br><small>media/scene-3.mp4</small></span></div></div><i class="island"></i></div>
+        <figcaption><b>Largemouth bass fights back</b><span>Underwater view, with ripples on the surface</span></figcaption>
+      </figure>
+      <figure class="scene reveal d1" data-optional>
+        <div class="phone cine" data-tilt><div class="screen"><video data-clip="scene-4" muted loop playsinline preload="metadata"></video><div class="ph"><span>Your clip<br><small>media/scene-4.mp4</small></span></div></div><i class="island"></i></div>
+        <figcaption><b>Northern pikeminnow</b><span>A native river predator</span></figcaption>
+      </figure>
+      <figure class="scene reveal d2" data-optional>
+        <div class="phone cine" data-tilt><div class="screen"><video data-clip="scene-5" muted loop playsinline preload="metadata"></video><div class="ph"><span>Your clip<br><small>media/scene-5.mp4</small></span></div></div><i class="island"></i></div>
+        <figcaption><b>Blue water strike</b><span>Kona Coast</span></figcaption>
+      </figure>
+      <figure class="scene reveal d0" data-optional>
+        <div class="phone cine" data-tilt><div class="screen"><video data-clip="scene-6" muted loop playsinline preload="metadata"></video><div class="ph"><span>Your clip<br><small>media/scene-6.mp4</small></span></div></div><i class="island"></i></div>
+        <figcaption><b>The release</b><span>Back in the water</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="guide" class="split">
+    <div class="copy reveal">
+      <p class="eyebrow">04 · The field guide</p>
+      <h2>Fish you can turn in your hands.</h2>
+      <p>Live 3D models swim, flare and feed. Each page tells you when it bites, what it eats and how to rig for it.</p>
+    </div>
+    <div class="media reveal d2">
+      <figure class="phone" data-tilt><div class="screen"><video data-clip="guide-a" muted loop playsinline preload="metadata"></video><div class="ph"><span>Your clip<br><small>media/guide-a.mp4</small></span></div></div><i class="island"></i></figure>
+    </div>
+  </section>
+
+  <section class="final reveal">
+    <h2>The water is waiting.</h2>
+    <div class="cta"><a class="btn" href="play/" data-play>Play now, free</a><a class="btn ghost" href="https://private-website.riffle-reef.workers.dev/" data-full>Full game</a></div>
+  </section>
+  <section class="support-wrap">
+    <aside class="note-card support" id="support" data-donate hidden aria-labelledby="support-t">
+      <b id="support-t">Free to play. Please chip in.</b>
+      <span>If Riffle &amp; Reef earns a place on your phone or desk, a coffee or a beer helps me keep building new waters. Everyone who donates gets the full version for free.</span>
+      <div class="donate-row">
+        <a class="donate donate-coffee" data-donate-link="coffee" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5V9Zm11 1.5h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M11.5 3v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Buy me a coffee
+        </a>
+        <a class="donate donate-beer" data-donate-link="beer" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 8h9v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8Zm9 2h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2M6 8c-1-1.7.3-3.5 2-3.5.5-1.2 2-1.7 3-1 .8-.7 2.3-.5 2.8.6 1.5 0 2.5 1.6 1.2 3.9M9.5 11v6M12.5 11v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Buy me a beer
+        </a>
+      </div>
+    </aside>
+  </section>
+</main>
+<div class="lb" hidden><button class="x" aria-label="Close">✕</button><video controls playsinline loop></video></div>
+<footer>Riffle &amp; Reef · built with three.js <a class="foot-support" href="#support" data-donate-foot hidden>Support Riffle &amp; Reef</a></footer>
+<script src="main.js"></script>
 </body>
 </html>
