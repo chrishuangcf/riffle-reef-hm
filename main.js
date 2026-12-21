@@ -2,15 +2,26 @@
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.15 });
 document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
 
-// Videos: use media/<name>.mp4 (or .webm / .mov) if it exists, play only while on screen
+// Videos: use media/<name>.mp4 (or .webm / .mov) if it exists, play only while on screen.
+// iPhone Safari loads nothing past the metadata until play() and never fires loadeddata before that, so
+// the file is found with a HEAD request, play() is what starts the loading, and the poster (media/posters/)
+// stands in until the first frame. If autoplay is refused (Low Power Mode), the poster stays and a tap plays.
 const EXT = ['mp4', 'webm', 'mov'];
-document.querySelectorAll('video[data-clip]').forEach((v) => {
-  const name = v.dataset.clip; let i = 0;
-  const tryNext = () => { if (i >= EXT.length) { const f = v.closest('[data-optional]'); if (f) f.hidden = true; return; } v.src = `media/${name}.${EXT[i++]}`; v.load(); };
-  v.addEventListener('error', tryNext);
-  v.addEventListener('loadeddata', () => { v.classList.add('ok'); v._ready = true; });
-  tryNext();
-  new IntersectionObserver((es) => es.forEach((e) => { if (!v._ready) return; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }), { threshold: 0.3 }).observe(v);
+const findClip = async (name) => {
+  for (const e of EXT) { const u = `media/${name}.${e}`; try { if ((await fetch(u, { method: 'HEAD' })).ok) return u; } catch {} }
+  return null;
+};
+document.querySelectorAll('video[data-clip]').forEach(async (v) => {
+  const src = await findClip(v.dataset.clip);
+  if (!src) { const f = v.closest('[data-optional]'); if (f) f.hidden = true; return; }
+  const show = () => v.classList.add('ok');
+  v.addEventListener('loadedmetadata', () => { v._ready = true; if (v.poster) show(); });
+  v.addEventListener('loadeddata', show); v.addEventListener('playing', show);
+  let onScreen = false, blocked = false;
+  const start = () => v.play().then(() => { blocked = false; }).catch(() => { blocked = true; if (v.poster) show(); });
+  if (!v.closest('.cine')) v.addEventListener('click', () => { if (blocked || v.paused) start(); });
+  v.src = src;
+  new IntersectionObserver((es) => es.forEach((e) => { onScreen = e.isIntersecting; onScreen ? start() : v.pause(); }), { threshold: 0.3 }).observe(v);
 });
 
 // A step list beside a clip (data-clip-steps="<clip>", each step's start in seconds in data-t): the step the
@@ -201,6 +212,10 @@ document.querySelectorAll('[data-mail]').forEach((b) => b.addEventListener('clic
     later(650, aim); later(1400, snap);
   };
 
+  let lastData = 0;
+  const fed = () => { lastData = performance.now(); };
+  vid.addEventListener('progress', fed); vid.addEventListener('loadeddata', fed);
+
   const play = () => {
     reset(); mode = 'wait'; ready();
     if (navigator.connection?.saveData) return fromStill();
@@ -213,7 +228,14 @@ document.querySelectorAll('[data-mail]').forEach((b) => b.addEventListener('clic
       raf = requestAnimationFrame(tick);
     };
     vid.play().then(() => { if (mode !== 'wait') return; mode = 'film'; raf = requestAnimationFrame(tick); }).catch(() => { mode = mode === 'wait' ? 'film' : mode; fromStill(); });
-    later(3000, () => { if (mode === 'wait') { mode = 'film'; fromStill(); } });
+    // a slow phone network: keep waiting while bytes still arrive, give up after 3 s without any, or at 10 s
+    const t0 = lastData = performance.now();
+    const watch = () => {
+      if (mode !== 'wait') return;
+      const now = performance.now();
+      if (now - lastData > 3000 || now - t0 > 10000) { mode = 'film'; fromStill(); } else later(250, watch);
+    };
+    later(3000, watch);
   };
 
   // the finished frame: print in place, caption written, nothing moving
